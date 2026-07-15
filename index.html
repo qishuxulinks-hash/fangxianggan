@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方向感 — 找到你的职业方向</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- ========== 页面0：首页 ========== -->
+    <div id="screen-landing" class="screen active">
+      <div class="landing-content">
+        <div class="landing-icon">🧭</div>
+        <h1 class="landing-title">方向感</h1>
+        <p class="landing-subtitle">Direction Sense</p>
+        <p class="landing-desc">
+          花 15 分钟，通过一个模拟工作场景，<br>
+          观察你的思考方式，<br>
+          帮你判断更适合哪个互联网岗位。
+        </p>
+
+        <!-- API Key 配置区 -->
+        <div class="api-config">
+          <details>
+            <summary>⚙️ 配置 API Key（首次使用必读）</summary>
+            <div class="api-config-body">
+              <p>本工具使用 DeepSeek API 进行 AI 分析。</p>
+              <ol>
+                <li>访问 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册账号</li>
+                <li>在后台创建 API Key</li>
+                <li>粘贴到下方（仅保存在你的浏览器中）</li>
+              </ol>
+              <input type="password" id="api-key-input" placeholder="sk-xxxxxxxxxxxxxxxx">
+              <button id="api-key-save" class="btn-small">保存</button>
+              <span id="api-key-status"></span>
+            </div>
+          </details>
+        </div>
+
+        <button id="btn-start" class="btn-primary">开始测试（免费）</button>
+        <p class="landing-meta">无需注册 · 约15分钟 · 可重新测试</p>
+      </div>
+    </div>
+
+    <!-- ========== 页面1：基础信息 ========== -->
+    <div id="screen-info" class="screen">
+      <div class="screen-header">
+        <span class="step-badge">第 1 步 / 共 4 步</span>
+        <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+      </div>
+      <h2>先简单了解一下你</h2>
+      <p class="screen-desc">这些信息用于生成个性化的学习路线</p>
+
+      <div class="form-group">
+        <label>1. 你的专业或学历背景？</label>
+        <div class="option-group" data-field="background">
+          <button class="opt-btn" data-value="文科">文科</button>
+          <button class="opt-btn" data-value="社科">社科</button>
+          <button class="opt-btn" data-value="商科">商科</button>
+          <button class="opt-btn" data-value="理工科">理工科</button>
+          <button class="opt-btn" data-value="艺术">艺术</button>
+          <button class="opt-btn" data-value="其他">其他</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>2. 你有哪些经历？（可多选）</label>
+        <div class="option-group" data-field="experiences" data-multi="true">
+          <button class="opt-btn" data-value="课程项目">课程项目</button>
+          <button class="opt-btn" data-value="社团活动">社团活动</button>
+          <button class="opt-btn" data-value="实习经历">实习经历</button>
+          <button class="opt-btn" data-value="个人项目">个人项目</button>
+          <button class="opt-btn" data-value="暂无">暂无</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>3. 你的数据或技术基础？（可多选）</label>
+        <div class="option-group" data-field="tech" data-multi="true">
+          <button class="opt-btn" data-value="Excel基础分析">Excel 基础分析</button>
+          <button class="opt-btn" data-value="基础编程">基础编程</button>
+          <button class="opt-btn" data-value="数据分析工具">数据分析工具</button>
+          <button class="opt-btn" data-value="AI工具使用">AI 工具使用</button>
+          <button class="opt-btn" data-value="无">无</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>4. 每周可投入多少时间准备求职？</label>
+        <div class="option-group" data-field="hours">
+          <button class="opt-btn" data-value="<5小时">&lt;5 小时</button>
+          <button class="opt-btn" data-value="5-10小时">5-10 小时</button>
+          <button class="opt-btn" data-value="10-20小时">10-20 小时</button>
+          <button class="opt-btn" data-value=">20小时">&gt;20 小时</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>5. 预计什么时候开始正式求职？</label>
+        <div class="option-group" data-field="timeline">
+          <button class="opt-btn" data-value="1个月内">1 个月内</button>
+          <button class="opt-btn" data-value="1-3个月">1-3 个月</button>
+          <button class="opt-btn" data-value="3-6个月">3-6 个月</button>
+          <button class="opt-btn" data-value="6个月以上">6 个月以上</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>6. 哪类工作内容让你觉得有意义？（可多选）</label>
+        <div class="option-group" data-field="interests" data-multi="true">
+          <button class="opt-btn" data-value="理解用户需求">理解用户需求</button>
+          <button class="opt-btn" data-value="推动事情完成">推动事情完成</button>
+          <button class="opt-btn" data-value="创作分析内容">创作分析内容</button>
+          <button class="opt-btn" data-value="优化业务数据">优化业务数据</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>7. 你明确不想做的工作？（可多选）</label>
+        <div class="option-group" data-field="dislikes" data-multi="true">
+          <button class="opt-btn" data-value="大量数据分析">大量数据分析</button>
+          <button class="opt-btn" data-value="高频对外沟通">高频对外沟通</button>
+          <button class="opt-btn" data-value="纯执行性重复工作">纯执行性重复工作</button>
+          <button class="opt-btn" data-value="从零独立策划">从零独立策划</button>
+        </div>
+      </div>
+
+      <button id="btn-info-next" class="btn-primary" disabled>下一步</button>
+    </div>
+
+    <!-- ========== 页面2：分流题（动态渲染） ========== -->
+    <div id="screen-screening" class="screen">
+      <div class="screen-header">
+        <span class="step-badge">第 2 步 / 共 4 步</span>
+        <div class="progress-bar"><div class="progress-fill" id="screening-progress" style="width:25%"></div></div>
+      </div>
+      <div id="screening-content">
+        <!-- JS 动态填充 -->
+      </div>
+    </div>
+
+    <!-- ========== 页面3：过渡页 + 情境任务 ========== -->
+    <div id="screen-task" class="screen">
+      <div class="screen-header">
+        <span class="step-badge">第 3 步 / 共 4 步</span>
+        <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+      </div>
+      <h2>根据你的选择，我们为你准备了一个工作情境。</h2>
+
+      <div class="task-warmup">
+        <h4>📌 答题提示（30 秒阅读）</h4>
+        <ul>
+          <li><strong>没有标准答案，不评判对错。</strong>我们想看的是你的思考方式。</li>
+          <li><strong>不需要专业知识或行业术语。</strong>用你自己的话表达。</li>
+          <li><strong>建议写 150-300 字。</strong>包括你想到了什么、为什么这么想。</li>
+        </ul>
+        <details class="example-block">
+          <summary>👇 点击查看示例回答（仅供参考格式）</summary>
+          <div class="example-content">
+            <p><strong>示例场景：</strong>校园咖啡店最近营业额下降。你会怎么分析？</p>
+            <p><strong>示例回答：</strong></p>
+            <p>"我会先确认几个基本信息：营业额下降是从什么时候开始的、下降了多大比例、是工作日还是周末下降更多。然后我会观察几个可能的原因：是不是附近开了新店、是不是考试周结束学生都离校了、店里最近的出品和服务有没有变化。如果数据和时间都指向最近一个月，我会找几个常客聊聊，同时也看看这学期的课程安排是不是变化了。我不会一上来就降价或做活动，因为如果问题不是价格导致的，降价也没用。"</p>
+            <p class="example-note"><em>这个回答展示了：先收集信息、提出多种假设、用实际观察验证、不急于执行方案。这就是我们想看到的思考过程。</em></p>
+          </div>
+        </details>
+      </div>
+
+      <div class="task-scenario" id="task-scenario">
+        <!-- JS 动态填充 -->
+      </div>
+
+      <div class="task-input-area">
+        <textarea id="task-response" placeholder="请输入你的想法……&#10;&#10;你可以写：你觉得应该先搞清楚什么、你会从哪些角度分析、你的处理顺序和理由。"></textarea>
+        <div class="char-count">已输入 <span id="char-count">0</span> 字（建议 150-300 字）</div>
+      </div>
+
+      <button id="btn-task-submit" class="btn-primary" disabled>提交分析</button>
+    </div>
+
+    <!-- ========== 页面4：加载中 ========== -->
+    <div id="screen-loading" class="screen">
+      <div class="loading-content">
+        <div class="loading-spinner">⟳</div>
+        <h2>AI 正在分析你的思考过程</h2>
+        <div class="loading-steps">
+          <p id="loading-step-1" class="loading-step">⏳ 提取你的思考步骤</p>
+          <p id="loading-step-2" class="loading-step pending">与各岗位思维方式对比</p>
+          <p id="loading-step-3" class="loading-step pending">生成匹配结果</p>
+          <p id="loading-step-4" class="loading-step pending">准备学习建议</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 页面5：结果页 ========== -->
+    <div id="screen-results" class="screen">
+      <div class="screen-header">
+        <span class="step-badge">第 4 步 / 共 4 步</span>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      </div>
+      <div id="results-content">
+        <!-- JS 动态填充 -->
+      </div>
+    </div>
+
+    <!-- ========== 页面6：学习路线 ========== -->
+    <div id="screen-roadmap" class="screen">
+      <div id="roadmap-content">
+        <!-- JS 动态填充 -->
+      </div>
+    </div>
+
+    <!-- ========== 错误提示 ========== -->
+    <div id="screen-error" class="screen">
+      <div class="error-content">
+        <div class="error-icon">⚠️</div>
+        <h2>分析请求未能完成</h2>
+        <p id="error-message">可能原因：网络不稳定或服务繁忙</p>
+        <button id="btn-retry" class="btn-primary">重新提交</button>
+        <button id="btn-home" class="btn-secondary">回到首页</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
