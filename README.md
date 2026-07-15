@@ -1,41 +1,47 @@
 # 方向感 — AI 职业方向匹配与成长规划助手
 
-> 用 15 分钟的情境任务，帮非技术背景求职者缩小职业方向，并给出本周就能执行的第一步。
+> 用交互式情境任务观察你的思考方式，帮你判断更适合哪个互联网岗位，并给出本周就能执行的第一步。
 
 ## 快速开始
 
-1. 访问 [platform.deepseek.com](https://platform.deepseek.com) 注册并获取 API Key
-2. 在浏览器中打开 `index.html`
-3. 在首页展开「配置 API Key」，粘贴你的 Key 并保存
-4. 点击「开始测试」，完成 15 分钟的流程
+**1. 获取 API Key**
+
+访问 [platform.deepseek.com](https://platform.deepseek.com) 注册，创建 API Key。
+
+**2. 启动服务**
+
+```bash
+cd fangxiangan
+DEEPSEEK_API_KEY=sk-你的key python3 server.py
+```
+
+**3. 打开页面**
+
+浏览器访问 `http://localhost:8080`，点击「开始测试」。
+
+> 你的 API Key 仅保存在服务器内存中，不会暴露给浏览器。朋友远程使用需要你把项目部署到有独立后端的环境。
 
 ## 项目结构
 
 ```
 fangxiangan/
-├── index.html    # 主页面（所有页面逻辑）
-├── style.css     # 样式表（移动端优先）
-├── script.js     # 交互逻辑 + API 调用
-├── PRD.md        # 产品需求文档
-└── README.md     # 本文件
+├── server.py      # 后端代理（保护 API Key）
+├── index.html     # 主页面
+├── style.css      # 样式表（桌面横版优先）
+├── script.js      # 交互逻辑 + 任务引擎 + AI 调用
+├── PRD.md         # 产品需求文档
+└── README.md
 ```
 
 ## 技术栈
 
-- 纯 HTML/CSS/JavaScript（零框架依赖）
-- DeepSeek API（兼容 OpenAI 格式）
-- 可直接部署到 GitHub Pages / Vercel
+- 前端：纯 HTML/CSS/JavaScript（零框架）
+- 后端代理：Python 3 stdlib（零依赖）
+- AI：DeepSeek API（通过后端代理调用）
 
-## 常见问题
+## 分享给朋友
 
-**Q: 提示"API 请求失败"？**
-- 检查 API Key 是否正确（应以 `sk-` 开头）
-- 确认 DeepSeek 账户余额充足
-- 如果浏览器提示 CORS 错误，需要配置浏览器扩展或使用本地服务器代理
-
-**Q: 如何部署到线上？**
-- GitHub Pages: 将整个文件夹推送到 GitHub 仓库，在 Settings → Pages 中启用
-- Vercel: 用 `vercel` CLI 一键部署
+朋友也需要在自己电脑上启动服务（需要各自的 DeepSeek API Key）。如需部署到公网供多人使用，推荐 Vercel + Vercel Function 方案。
 
 ## 许可证
 

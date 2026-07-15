@@ -2,7 +2,7 @@
 
 // ========== 全局状态 ==========
 const state = {
-  apiKey: '',
+  apiKey: '', // deprecated: 现在由后端代理管理
   userData: {
     background: '',
     experiences: [],
@@ -33,6 +33,306 @@ const ROLE_NAMES_EN = {
   content: 'Content Strategist',
   ecommerce: 'E-commerce Operator'
 };
+
+// ========== 岗位能力模型（v1.0） ==========
+const COMPETENCY_MODELS = {
+  pm: {
+    role: '产品经理', version: 'v1.0',
+    core_tasks: ['定义产品需求和用户场景','设计功能流程和交互逻辑','排定需求优先级','协调设计、开发、运营推进产品迭代','分析产品数据并调整方案'],
+    dimensions: [
+      { name:'问题定义', weight:0.20, desc:'面对模糊需求时，优先搞清楚真正要解决的问题是什么', observables:['接到需求时追问用户场景和动机','能区分用户说的和用户真正需要的','用具体例子描述问题'], antisignals:['直接接受需求方给出的方案不追问背景','跳过问题分析直接讨论功能实现'] },
+      { name:'用户视角', weight:0.18, desc:'从用户的角度理解问题，而不是从系统或团队角度', observables:['主动区分不同用户类型','用"用户可能会……"来表述','关注用户的情感反应和使用障碍'], antisignals:['全程从平台或业务视角出发不提及用户体验'] },
+      { name:'优先级判断', weight:0.16, desc:'能在多个需求中区分什么必须做、什么可以不做', observables:['明确给出优先级排序并解释理由','区分紧急和重要','愿意对低优先级说"不"'], antisignals:['所有需求都标记为重要','无法解释为什么A比B优先'] },
+      { name:'方案取舍', weight:0.14, desc:'在资源有限时做权衡，而不是试图做所有事', observables:['在预算/时间限制下做出选择','保留核心用户价值而非追求功能完整','能解释放弃什么、为什么可以放弃'], antisignals:['试图在有限资源内做所有事','方案过度复杂'] },
+      { name:'数据意识', weight:0.12, desc:'知道用数据验证假设，而不是只凭直觉', observables:['主动提出需要看什么数据','区分相关性和因果性','用数据修正自己的判断'], antisignals:['全程不做任何量化判断','只看数据不理解用户'] },
+      { name:'验证迭代', weight:0.10, desc:'愿意用小规模测试验证方案，根据反馈调整', observables:['提出先验证再全面推广','面对新信息愿意修改原方案','关注"怎么知道做对了"'], antisignals:['方案一次成型没有验证计划','面对反面证据坚持原方案'] },
+      { name:'沟通协作', weight:0.10, desc:'能清晰表达逻辑，理解不同角色的诉求', observables:['用结构化方式表达思考过程','考虑其他角色的约束','愿意解释"为什么"而不只是"是什么"'], antisignals:['只给结论不给推导过程','不考虑其他团队的立场'] }
+    ],
+    pressures: ['多方需求冲突时难以取舍','信息不完整时被迫做决策','方案上线后发现用户不买账'],
+    entry_skills: ['能写清晰的需求描述','能用流程图表达用户操作路径','能用Excel做基础数据分析'],
+    tools: ['Figma','Axure','Notion','Excel','XMind'],
+    unsuitable: ['更享受执行确定性任务而非探索模糊问题','对用户故事缺乏兴趣更关注技术实现','难以在多个需求之间做取舍']
+  },
+  project: {
+    role: '项目经理', version: 'v1.0',
+    core_tasks: ['制定项目计划和里程碑','协调跨团队资源和进度','识别和管理风险','推动项目按时交付','组织项目复盘和流程改进'],
+    dimensions: [
+      { name:'目标拆解', weight:0.18, desc:'把模糊目标分解为可执行的任务', observables:['把大任务拆成具体步骤','明确每个步骤的负责人和截止时间'], antisignals:['停留在宏观描述不落地到具体动作'] },
+      { name:'进度管理', weight:0.18, desc:'追踪项目进展，及时暴露偏差', observables:['关注关键路径和阻塞点','主动同步进度而非被动等待'], antisignals:['只关心是否完成不关心是否延期'] },
+      { name:'风险识别', weight:0.16, desc:'提前预判可能的问题并准备预案', observables:['主动列出可能的风险点','为高风险项准备备选方案'], antisignals:['认为"到时候再说"'] },
+      { name:'资源协调', weight:0.14, desc:'在有限资源下合理分配', observables:['评估每项任务需要什么资源','在资源不足时提出替代方案'], antisignals:['不考虑资源约束制定计划'] },
+      { name:'沟通推进', weight:0.14, desc:'推动各方朝共同目标前进', observables:['主动同步信息和期望','用事实而非情绪推动讨论'], antisignals:['传递信息但不推动决策'] },
+      { name:'冲突处理', weight:0.10, desc:'在利益冲突时找到平衡点', observables:['先了解各方立场再给建议','区分"解决问题"和"追究责任"'], antisignals:['回避冲突或站某一方指责另一方'] },
+      { name:'交付意识', weight:0.10, desc:'对最终结果负责，不只是走流程', observables:['关注最终交付质量和时间','在遇到阻碍时主动寻求解决方案'], antisignals:['满足于"我已经通知了"而不关心结果'] }
+    ],
+    pressures: ['多方利益冲突难以调和','项目延期时的问责压力','信息不透明导致误判'],
+    entry_skills: ['能用甘特图或看板管理任务','能写清晰的项目计划和会议纪要','能组织有效的项目同步会议'],
+    tools: ['Trello','Notion','飞书','Jira','Microsoft Project'],
+    unsuitable: ['不喜欢频繁沟通和跟进','对不确定性感到焦虑而无法行动','更享受独立工作而非协调他人']
+  },
+  content: {
+    role: '内容运营', version: 'v1.0',
+    core_tasks: ['制定内容策略和选题规划','创作或策划内容','分析内容数据并优化方向','理解目标受众的内容偏好','管理内容发布节奏和渠道'],
+    dimensions: [
+      { name:'用户洞察', weight:0.18, desc:'理解目标受众的真实需求和内容消费动机', observables:['从用户反馈中提取内容方向','区分"用户说想要的"和"用户实际消费的"'], antisignals:['只关注自己喜欢的内容不关注受众需求'] },
+      { name:'内容判断', weight:0.18, desc:'评估内容质量和传播潜力', observables:['能说出什么内容好、为什么好','分析标题、结构、信息密度的具体优劣'], antisignals:['只能说出"写得不错"无法具体分析'] },
+      { name:'数据敏感', weight:0.14, desc:'通过数据判断内容效果并指导优化', observables:['关注曝光到转化的完整漏斗','区分不同内容类型的数据差异'], antisignals:['只看阅读量不关注转化指标'] },
+      { name:'选题规划', weight:0.14, desc:'系统性规划内容方向而非随机创作', observables:['有选题框架而非想到什么做什么','平衡不同类型内容的比例'], antisignals:['选题完全随机没有策略'] },
+      { name:'内容测试', weight:0.12, desc:'用A/B测试等方法验证内容假设', observables:['愿意尝试不同风格对比效果','根据测试结果调整而非坚持直觉'], antisignals:['一次发布后就下结论','同时改动太多变量'] },
+      { name:'传播意识', weight:0.12, desc:'理解内容的传播逻辑和平台规则', observables:['考虑标题、封面、发布时间的传播效果','理解不同平台的内容偏好差异'], antisignals:['认为"好内容自然会传播"不考虑分发'] },
+      { name:'复盘优化', weight:0.12, desc:'系统性地从数据中学习并迭代', observables:['定期复盘内容表现','将发现转化为可执行的下一次优化'], antisignals:['发布完就结束不回头分析'] }
+    ],
+    pressures: ['内容效果不稳定难以归因','追热点和做深度之间的时间矛盾','创意枯竭和数据驱动的平衡'],
+    entry_skills: ['能写出清晰有吸引力的标题','能分析一条内容的优劣','能用基础工具制图或编辑'],
+    tools: ['Canva','剪映','微信公众号后台','小红书创作中心','新榜'],
+    unsuitable: ['对文字和内容创作缺乏兴趣','追求确定性的可量化结果','不喜欢持续学习和适应平台变化']
+  },
+  ecommerce: {
+    role: '电商运营', version: 'v1.0',
+    core_tasks: ['分析商品和店铺运营数据','优化商品标题、主图、详情页','策划和执行促销活动','管理商品定价和库存策略','跟踪竞品动态和市场趋势'],
+    dimensions: [
+      { name:'转化意识', weight:0.18, desc:'关注从曝光到成交的每一步转化', observables:['自然拆解流量到转化的完整漏斗','关注每一步的流失原因'], antisignals:['只看GMV不看转化过程'] },
+      { name:'指标分析', weight:0.16, desc:'能看懂核心运营指标并做出判断', observables:['区分访客数、转化率、客单价的关系','知道什么指标变化意味着什么问题'], antisignals:['只看绝对数字不看比例和趋势'] },
+      { name:'商品理解', weight:0.14, desc:'理解商品的卖点、受众和竞争定位', observables:['能分析一个商品为什么好卖或不好卖','从用户评价中提取优化方向'], antisignals:['不了解品类和用户就开始优化'] },
+      { name:'用户决策分析', weight:0.14, desc:'理解消费者从看到到购买的心理过程', observables:['分析用户在哪个环节犹豫','判断价格、信任、需求哪个是主要障碍'], antisignals:['认为"降价就能解决问题"'] },
+      { name:'活动策划', weight:0.12, desc:'设计能驱动转化的促销和营销活动', observables:['活动目标明确且有衡量标准','考虑活动对利润和用户体验的影响'], antisignals:['活动设计只看热闹不看效果'] },
+      { name:'流量与转化优化', weight:0.14, desc:'通过调整页面和策略提升转化效率', observables:['提出具体的标题/主图/详情页优化方案','用A/B测试验证优化效果'], antisignals:['同时改太多无法判断什么有效'] },
+      { name:'实验和复盘', weight:0.12, desc:'系统性地从测试中学习', observables:['每次调整后复盘效果','能从失败测试中提取有效信息'], antisignals:['测试后不记录不复盘'] }
+    ],
+    pressures: ['转化率波动的归因困难','平台规则变化带来的不确定性','低价竞争压力和利润平衡'],
+    entry_skills: ['能用Excel做基础数据对比','能写出有吸引力的商品标题和描述','理解基础转化漏斗概念'],
+    tools: ['淘宝千牛','生意参谋','Canva','Excel','拼多多商家版'],
+    unsuitable: ['不喜欢和数据打交道','追求一次做对的完美主义','对销售和转化缺乏兴趣']
+  }
+};
+
+// ========== 交互式统一基础任务 ==========
+const UNIFIED_TASK = {
+  id: 'unified_basic_v1',
+  title: '校园二手交易小程序',
+  scenario: '一个校园二手交易小程序最近收到用户投诉，"东西挂上去卖不掉"。你有大约 30 分钟来分析这个问题。',
+  steps: [
+    {
+      id: 1, type: 'multi_select', maxSelect: 3,
+      question: '以下哪些信息你觉得需要优先了解？（选 3 个）',
+      options: [
+        { value: 'trade_data', label: '最近一个月的交易数据' },
+        { value: 'complaints', label: '用户的投诉原文' },
+        { value: 'competitor', label: '竞品平台的交易规则' },
+        { value: 'tech', label: '平台的技术架构' },
+        { value: 'behavior', label: '卖家和买家的行为差异' },
+        { value: 'channel', label: '小程序的推广渠道' }
+      ]
+    },
+    {
+      id: 2, type: 'single_select',
+      question: '如果只能先了解一类用户，你选谁？',
+      options: [
+        { value: 'sellers_no_sale', label: '发布了很多商品但没卖出去的人' },
+        { value: 'browsers_no_buy', label: '来看过但从未下单的人' },
+        { value: 'lapsed_buyers', label: '以前买过但最近不来了的人' },
+        { value: 'new_users', label: '刚注册还没发布任何商品的人' }
+      ],
+      feedbackMap: {
+        sellers_no_sale: { title:'卖家反馈（3条）', cards:[
+          { user:'大二 · 小李', text:'我挂了 8 件衣服，照片也拍了，描述也写了，挂了一个月只有两个人问，还都是砍价的。' },
+          { user:'大三 · 小周', text:'我的键盘和显示器挂了快两周了，浏览量都不过 10。可能这个平台根本没什么人用？' },
+          { user:'研一 · 阿琳', text:'我不知道该定什么价。参考淘宝的价格又怕卖太贵，参考闲鱼的价格又觉得亏。' }
+        ]},
+        browsers_no_buy: { title:'浏览者反馈（3条）', cards:[
+          { user:'大一 · 小王', text:'我经常刷，但好多商品图片看起来像垃圾堆里捡的，根本不敢买。' },
+          { user:'大四 · 老张', text:'有次我看中一个台灯，问了一句"还能便宜吗"，卖家三天没回我。' },
+          { user:'大三 · 小陈', text:'我想买东西，但不知道卖家靠不靠谱。万一付了钱不发货怎么办？' }
+        ]},
+        lapsed_buyers: { title:'流失买家反馈（3条）', cards:[
+          { user:'大二 · 阿杰', text:'上学期买过几次，体验还行。但这学期发现上面全是毕业甩卖的旧东西，没什么新上架的。' },
+          { user:'研二 · 小林', text:'以前经常逛，后来加了其他二手群，群里东西更多更新，就不怎么打开小程序了。' },
+          { user:'大三 · 小赵', text:'上次买了个充电宝，用了两周就坏了，也找不到卖家。后来就不敢再买了。' }
+        ]},
+        new_users: { title:'新用户反馈（3条）', cards:[
+          { user:'大一 · 小黄', text:'刚注册，想卖几本教材，但是发布流程好多步骤，填到一半放弃了。' },
+          { user:'大一 · 小刘', text:'舍友推荐我来的，但打开首页不知道从哪开始，也没有新手引导。' },
+          { user:'大二 · 小吴', text:'我想买二手教材，搜了半天都找不到我们专业用的那本。分类太乱了。' }
+        ]}
+      }
+    },
+    {
+      id: 3, type: 'single_select',
+      question: '基于目前的信息，你觉得最可能的核心问题是什么？',
+      options: [
+        { value: 'pricing', label: '商品定价偏高或偏低，缺乏定价参考' },
+        { value: 'traffic', label: '平台流量不够，商品根本没被足够多人看到' },
+        { value: 'trust', label: '商品描述和照片质量差，买卖双方缺乏信任' },
+        { value: 'ux', label: '交易流程太复杂或体验不好' }
+      ]
+    },
+    {
+      id: 4, type: 'sort',
+      question: '以下 5 个可能的改进方向，请按优先级从高到低排列。（点击调整顺序）',
+      options: [
+        { value: 'guide', label: '优化商品发布引导，帮卖家写更好的描述和拍照' },
+        { value: 'fee', label: '降低或免收交易手续费，吸引更多用户' },
+        { value: 'promo', label: '做一轮校园推广，增加平台流量' },
+        { value: 'ux_simple', label: '简化交易和发布流程，减少步骤' },
+        { value: 'credit', label: '引入卖家信用和商品评价系统' }
+      ]
+    },
+    {
+      id: 5, type: 'new_info',
+      infoHTML: '<strong>📊 后台数据显示：</strong>80% 的商品在发布后 24 小时内至少被浏览过 5 次，但只有 3% 的商品收到了咨询留言。',
+      question: '这个信息是否改变你之前的判断？',
+      options: [
+        { value: 'changed', label: '改变，我重新判断核心问题是', subInput: true, subPlaceholder: '请简要说明你新的判断' },
+        { value: 'not_changed', label: '不改变，我坚持之前的判断因为', subInput: true, subPlaceholder: '请简要说明为什么' }
+      ]
+    },
+    {
+      id: 6, type: 'text',
+      question: '请用 2-3 句话总结：你认为核心问题是什么，你会优先做什么，为什么。',
+      minChars: 30, placeholder: '简述你的最终判断和优先行动……'
+    }
+  ]
+};
+
+// ========== PM 自选任务 ×3 ==========
+const PM_SELECTABLE_TASKS = [
+  {
+    id: 'pm_feature_tradeoff',
+    title: '功能取舍',
+    tagline: '在开发资源有限时，判断什么功能必须做、什么可以不做',
+    color: '#2563eb',
+    steps: [
+      {
+        id: 1, type: 'cards_info', title: '背景',
+        cards: [
+          { title:'功能A：多人协作编辑', desc:'用户呼声最高，40% 的付费用户要求', effort:'开发量：4 周', risk:'技术复杂度高，可能延期' },
+          { title:'功能B：模板市场', desc:'竞品已有，可能成为差异化优势', effort:'开发量：2 周', risk:'需要运营团队持续维护模板' },
+          { title:'功能C：AI 智能摘要', desc:'新趋势，早期用户很感兴趣', effort:'开发量：3 周', risk:'依赖第三方 API，成本不确定' }
+        ]
+      },
+      {
+        id: 2, type: 'single_select',
+        question: '开发资源只够做 1.5 个功能（大约 6 周工作量）。哪个必须做？',
+        options: [
+          { value:'A', label:'功能A：多人协作编辑（4周）—— 最多用户要' },
+          { value:'B', label:'功能B：模板市场（2周）—— 最快上线' },
+          { value:'C', label:'功能C：AI智能摘要（3周）—— 最新方向' }
+        ]
+      },
+      {
+        id: 3, type: 'resource_allocate', total: 6,
+        question: '你有 6 周开发预算。请分配：',
+        options: [
+          { value:'A', label:'功能A：多人协作编辑', min:0, max:6, unit:'周' },
+          { value:'B', label:'功能B：模板市场', min:0, max:6, unit:'周' },
+          { value:'C', label:'功能C：AI智能摘要', min:0, max:6, unit:'周' }
+        ]
+      },
+      {
+        id: 4, type: 'single_select',
+        question: '如果有用户强烈反对你的选择，你会？',
+        options: [
+          { value:'explain', label:'解释决策逻辑，说明资源限制和优先级考量' },
+          { value:'compromise', label:'调整方案，给反对的用户一个折中版本' },
+          { value:'data', label:'请用户提供更多数据，用数据重新评估' },
+          { value:'stick', label:'坚持原方案，相信自己的判断' }
+        ]
+      },
+      {
+        id: 5, type: 'text',
+        question: '请解释你的取舍逻辑：为什么这样分配资源？放弃的部分你如何考虑？',
+        minChars: 30, placeholder: '说明你的取舍逻辑……'
+      }
+    ]
+  },
+  {
+    id: 'pm_feedback_triage',
+    title: '用户反馈分类',
+    tagline: '面对多条矛盾的用户反馈，判断优先级和归类',
+    color: '#7c3aed',
+    steps: [
+      {
+        id: 1, type: 'cards_info', title: '你收到 6 条用户反馈',
+        cards: [
+          { title:'反馈1：搜索太慢', desc:'用户说搜索结果要等 5 秒以上，经常搜不到想要的东西' },
+          { title:'反馈2：想要夜间模式', desc:'多位用户说晚上用太刺眼，希望增加暗色主题' },
+          { title:'反馈3：数据导出', desc:'企业用户希望把数据导出到 Excel 做二次分析' },
+          { title:'反馈4：新手引导缺失', desc:'新用户注册后不知道从哪开始，3 天内流失了 40%' },
+          { title:'反馈5：想要更多模板', desc:'现有 10 个模板不够用，用户想要至少 50 个' },
+          { title:'反馈6：App 经常闪退', desc:'部分安卓用户反馈打开特定页面时闪退' }
+        ]
+      },
+      {
+        id: 2, type: 'classify',
+        question: '请把 6 条反馈归入三个类别（每类至少 1 条）',
+        categories: [
+          { id:'urgent', label:'🔴 紧急修复', desc:'影响核心体验或导致无法使用' },
+          { id:'next', label:'🟡 下个版本', desc:'重要但可以排在下次迭代' },
+          { id:'later', label:'⚪ 暂不处理', desc:'有价值但优先级低或需要更多验证' }
+        ],
+        items: ['反馈1：搜索太慢','反馈2：想要夜间模式','反馈3：数据导出','反馈4：新手引导缺失','反馈5：想要更多模板','反馈6：App经常闪退']
+      },
+      {
+        id: 3, type: 'single_select',
+        question: '反馈2（夜间模式）和反馈5（更多模板）看起来都是"加功能"。但资源只够做一个。你倾向？',
+        options: [
+          { value:'night', label:'先做夜间模式 —— 影响所有用户的基础体验' },
+          { value:'templates', label:'先加模板 —— 模板可能直接带来转化提升' },
+          { value:'neither', label:'两个都先不做 —— 优先解决新手流失（反馈4）' }
+        ]
+      },
+      {
+        id: 4, type: 'text',
+        question: '请解释你的分类逻辑：为什么这样分组？最纠结的是哪一条？',
+        minChars: 30, placeholder: '说明你的分类思路……'
+      }
+    ]
+  },
+  {
+    id: 'pm_solution_design',
+    title: '方案设计',
+    tagline: '针对一个具体的用户行为问题，设计解决方案',
+    color: '#059669',
+    steps: [
+      {
+        id: 1, type: 'single_select',
+        question: '一个阅读 App 想提高用户阅读完成率。数据显示用户在读到 30% 左右时退出率最高。你会先从哪里入手？',
+        options: [
+          { value:'content', label:'内容推荐 —— 推荐更适合用户当前状态的内容' },
+          { value:'experience', label:'阅读体验 —— 优化字体、背景、翻页等阅读体验' },
+          { value:'motivation', label:'激励体系 —— 设计阅读打卡、积分或成就系统' },
+          { value:'social', label:'社交功能 —— 让用户能看到朋友的阅读动态' }
+        ]
+      },
+      {
+        id: 2, type: 'multi_select', maxSelect: 3,
+        question: '你选择了从激励体系入手。MVP 第一版应该包含哪些功能？（选 3 个）',
+        options: [
+          { value:'checkin', label:'每日阅读打卡' },
+          { value:'badge', label:'阅读成就徽章' },
+          { value:'leaderboard', label:'好友阅读排行榜' },
+          { value:'reward', label:'阅读换积分/优惠券' },
+          { value:'reminder', label:'智能阅读提醒' },
+          { value:'summary', label:'每周阅读报告' }
+        ]
+      },
+      {
+        id: 3, type: 'new_info',
+        infoHTML: '<strong>📊 新增数据：</strong>进一步分析发现，退出集中在"长文章"（超过 5000 字）的第 30% 位置。短文章（2000 字以内）完成率正常。',
+        question: '这个发现是否改变你的方向？',
+        options: [
+          { value:'switch', label:'改变 —— 问题可能不在激励，而在内容长度，我转向优化内容推荐', subInput:true, subPlaceholder:'简述你的新方向' },
+          { value:'keep', label:'不改变 —— 激励体系仍然有效，但我会为长文章设计分段激励', subInput:true, subPlaceholder:'简述为什么' }
+        ]
+      },
+      {
+        id: 4, type: 'text',
+        question: '简述你的最终方案、为什么选它、上线后你怎么判断它是否有效。',
+        minChars: 30, placeholder: '描述方案、理由和验证方式……'
+      }
+    ]
+  }
+];
 
 // ========== 5道分流题 ==========
 const screeningQuestions = [
@@ -123,25 +423,14 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 // ========== 初始化 ==========
 document.addEventListener('DOMContentLoaded', () => {
-  loadApiKey();
   bindEvents();
 });
 
 function bindEvents() {
   // 首页
   $('#btn-start').addEventListener('click', () => {
-    if (!state.apiKey) {
-      alert('请先配置 API Key（在页面"配置 API Key"区域）。\n\n访问 platform.deepseek.com 注册获取。');
-      // 展开 API 配置区
-      const details = document.querySelector('.api-config details');
-      if (details) details.open = true;
-      return;
-    }
     showScreen('screen-info');
   });
-
-  // API Key
-  $('#api-key-save').addEventListener('click', saveApiKey);
 
   // 基础信息：选项按钮事件委托
   $('#screen-info').addEventListener('click', (e) => {
@@ -188,9 +477,10 @@ function bindEvents() {
       if (qIndex + 1 < screeningQuestions.length) {
         renderScreeningQuestion(qIndex + 1);
       } else {
-        // 全部分流题完成
+        // 全部分流题完成 → 进入交互式统一基础任务
         calculateScores();
-        showScreen('screen-task');
+        showScreen('screen-task-unified');
+        renderUnifiedTask();
       }
     }, 300);
   });
@@ -232,35 +522,6 @@ function showScreen(id) {
     document.body.classList.add('roadmap-mode');
   } else {
     document.body.classList.remove('roadmap-mode');
-  }
-}
-
-// ========== API Key 管理 ==========
-function saveApiKey() {
-  const key = $('#api-key-input').value.trim();
-  if (!key) {
-    $('#api-key-status').textContent = '请输入 API Key';
-    $('#api-key-status').className = '';
-    return;
-  }
-  if (!key.startsWith('sk-')) {
-    $('#api-key-status').textContent = 'API Key 格式不正确（应以 sk- 开头）';
-    $('#api-key-status').className = '';
-    return;
-  }
-  state.apiKey = key;
-  localStorage.setItem('fangxiangan_api_key', key);
-  $('#api-key-status').textContent = '✓ 已保存';
-  $('#api-key-status').className = 'saved';
-}
-
-function loadApiKey() {
-  const saved = localStorage.getItem('fangxiangan_api_key');
-  if (saved) {
-    state.apiKey = saved;
-    $('#api-key-input').value = saved;
-    $('#api-key-status').textContent = '✓ 已加载';
-    $('#api-key-status').className = 'saved';
   }
 }
 
@@ -365,7 +626,665 @@ function renderTask() {
   $('.char-count').classList.remove('enough');
 }
 
-// ========== 提交任务 ==========
+// ================================================================
+//  交互式任务引擎（统一任务 + 自选任务 + 行为记录）
+// ================================================================
+
+// 行为日志
+const taskBehaviorLog = {
+  unified: { started_at: null, completed_at: null, steps: [] },
+  selected: { task_id: null, started_at: null, completed_at: null, steps: [] },
+  selection_meta: { shown_tasks: [], chosen: null, not_chosen: [], selection_duration_ms: 0, select_started_at: null }
+};
+
+function logBehavior(taskType, stepData) {
+  const entry = { ...stepData, timestamp: Date.now() };
+  if (taskType === 'unified') {
+    taskBehaviorLog.unified.steps.push(entry);
+  } else {
+    taskBehaviorLog.selected.steps.push(entry);
+  }
+}
+
+// ========== 统一基础任务 ==========
+let unifiedCurrentStep = 0;
+let unifiedAnswers = {};
+
+function renderUnifiedTask() {
+  unifiedCurrentStep = 0;
+  unifiedAnswers = {};
+  taskBehaviorLog.unified.started_at = new Date().toISOString();
+  taskBehaviorLog.unified.steps = [];
+  renderUnifiedStep(0);
+}
+
+function renderUnifiedStep(index) {
+  unifiedCurrentStep = index;
+  const steps = UNIFIED_TASK.steps;
+  if (index >= steps.length) {
+    finishUnifiedTask();
+    return;
+  }
+  const step = steps[index];
+  const progressPct = Math.round((index / steps.length) * 100);
+
+  let html = `<div class="fade-in">
+    <div style="margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+      ${index > 0 ? `<button onclick="renderUnifiedStep(${index-1})" style="padding:4px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#64748b;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;">← 上一步</button>` : `<span style="width:56px;"></span>`}
+      <span style="font-size:13px;color:#94a3b8;">步骤 ${index+1}/${steps.length}</span>
+      <div style="flex:1;height:3px;background:#e5e7eb;border-radius:2px;"><div style="height:100%;width:${progressPct}%;background:#2563eb;border-radius:2px;transition:width .3s;"></div></div>
+    </div>
+    <div class="screening-scenario" style="margin-bottom:16px;">${UNIFIED_TASK.scenario}</div>
+    <div class="screening-prompt">${step.question}</div>`;
+
+  // 展示上一步用户反馈（如有）
+  if (step.id === 3 && unifiedAnswers[2]) {
+    const fb = UNIFIED_TASK.steps[1].feedbackMap[unifiedAnswers[2]];
+    if (fb) {
+      html += `<div style="margin-bottom:16px;padding:16px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;">
+        <p style="font-size:14px;font-weight:600;margin-bottom:10px;">${fb.title}</p>
+        ${fb.cards.map(c => `<div style="margin-bottom:8px;padding:10px 12px;background:#f8fafc;border-radius:8px;font-size:13px;line-height:1.6;"><strong>${c.user}</strong>：${c.text}</div>`).join('')}
+      </div>`;
+    }
+  }
+
+  // 根据步骤类型渲染
+  if (step.type === 'multi_select') {
+    html += `<div class="screening-options" id="multi-select-group">
+      ${step.options.map((opt,i) => `<button class="screening-opt" data-value="${opt.value}" style="text-align:left;" onclick="toggleMultiSelect(this,'${step.id}')">${opt.label}</button>`).join('')}
+    </div>
+    <button class="btn-primary" style="margin-top:16px;" id="btn-step-confirm" disabled onclick="confirmMultiSelect(${step.id},${step.maxSelect})">确认选择</button>`;
+  } else if (step.type === 'single_select') {
+    html += `<div class="screening-options">
+      ${step.options.map(opt => `<button class="screening-opt" data-value="${opt.value}" style="text-align:left;" onclick="selectSingleAndNext(${step.id},'${opt.value}',${step.id===2?true:false})">${opt.label}</button>`).join('')}
+    </div>`;
+  } else if (step.type === 'sort') {
+    const saved = unifiedAnswers[step.id] || step.options.map(o => o.value);
+    html += `<div id="sort-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      ${saved.map((v,i) => {
+        const opt = step.options.find(o => o.value === v);
+        return `<div class="sort-item" data-value="${v}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;">
+          <span style="color:#94a3b8;font-weight:600;min-width:20px;">${i+1}.</span>
+          <span style="flex:1;">${opt ? opt.label : v}</span>
+          <button onclick="moveSortItem('${v}',-1)" ${i===0?'disabled':''} style="padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;font-size:16px;">↑</button>
+          <button onclick="moveSortItem('${v}',1)" ${i===saved.length-1?'disabled':''} style="padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;font-size:16px;">↓</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn-primary" onclick="confirmSort(${step.id})">确认排序，下一步</button>`;
+  } else if (step.type === 'new_info') {
+    html += `<div style="padding:16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;margin-bottom:20px;font-size:14px;line-height:1.7;">${step.infoHTML}</div>
+    <div class="screening-options">
+      ${step.options.map(opt => `<button class="screening-opt" data-value="${opt.value}" style="text-align:left;" onclick="handleNewInfo('${step.id}','${opt.value}')">${opt.label}</button>`).join('')}
+    </div>
+    <div id="new-info-sub" style="margin-top:12px;display:none;">
+      <textarea id="new-info-text" placeholder="" style="width:100%;height:80px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;"></textarea>
+      <button class="btn-primary" style="margin-top:8px;" onclick="confirmNewInfo(${step.id})">确认，下一步</button>
+    </div>`;
+  } else if (step.type === 'text') {
+    html += `<textarea id="step-text-${step.id}" placeholder="${step.placeholder || '请输入你的想法……'}" oninput="var l=this.value.length;var c=document.getElementById('step-char-count-${step.id}');if(c)c.textContent=l;var b=document.getElementById('btn-step-text-${step.id}');if(b)b.disabled=l<${step.minChars};" style="width:100%;height:120px;padding:14px;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;font-family:inherit;line-height:1.7;resize:vertical;"></textarea>
+    <div style="margin-top:6px;font-size:12px;color:#94a3b8;text-align:right;"><span id="step-char-count-${step.id}">0</span> / ${step.minChars} 字</div>
+    <button class="btn-primary" style="margin-top:12px;" id="btn-step-text-${step.id}" disabled onclick="confirmTextStep(${step.id},${step.minChars})">确认，完成</button>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('unified-task-content').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// 统一任务交互函数
+function toggleMultiSelect(btn, stepId) {
+  btn.classList.toggle('selected');
+  const selected = document.querySelectorAll('#multi-select-group .screening-opt.selected');
+  document.getElementById('btn-step-confirm').disabled = selected.length === 0;
+}
+
+function confirmMultiSelect(stepId, maxSelect) {
+  const selected = [...document.querySelectorAll('#multi-select-group .screening-opt.selected')].map(b => b.dataset.value);
+  if (selected.length > maxSelect) { alert(`最多选 ${maxSelect} 个`); return; }
+  unifiedAnswers[stepId] = selected;
+  logBehavior('unified', { step_id: stepId, type:'multi_select', selected, selection_order: selected });
+  renderUnifiedStep(unifiedCurrentStep + 1);
+}
+
+function selectSingleAndNext(stepId, value, hasFeedback) {
+  unifiedAnswers[stepId] = value;
+  logBehavior('unified', { step_id: stepId, type:'single_select', selected: value });
+  if (hasFeedback) {
+    renderUnifiedStep(unifiedCurrentStep + 1); // 下一步展示反馈
+  } else {
+    renderUnifiedStep(unifiedCurrentStep + 1);
+  }
+}
+
+function moveSortItem(value, direction) {
+  const list = document.getElementById('sort-list');
+  const items = [...list.querySelectorAll('.sort-item')];
+  const idx = items.findIndex(el => el.dataset.value === value);
+  if (idx < 0) return;
+  const newIdx = idx + direction;
+  if (newIdx < 0 || newIdx >= items.length) return;
+  if (direction === -1) list.insertBefore(items[idx], items[newIdx]);
+  else list.insertBefore(items[newIdx], items[idx]);
+  // Update display numbers
+  [...list.querySelectorAll('.sort-item')].forEach((el, i) => {
+    el.querySelector('span').textContent = (i+1)+'.';
+    const btns = el.querySelectorAll('button');
+    btns[0].disabled = i === 0;
+    btns[1].disabled = i === items.length - 1;
+  });
+}
+
+function confirmSort(stepId) {
+  const order = [...document.querySelectorAll('#sort-list .sort-item')].map(el => el.dataset.value);
+  unifiedAnswers[stepId] = order;
+  logBehavior('unified', { step_id: stepId, type:'sort', order });
+  renderUnifiedStep(unifiedCurrentStep + 1);
+}
+
+function handleNewInfo(stepId, value) {
+  const sub = document.getElementById('new-info-sub');
+  sub.style.display = 'block';
+  const textarea = document.getElementById('new-info-text');
+  textarea.dataset.choice = value;
+  const step = UNIFIED_TASK.steps.find(s => s.id === stepId);
+  const opt = step.options.find(o => o.value === value);
+  textarea.placeholder = opt ? opt.subPlaceholder : '';
+  document.querySelectorAll('#screen-task-unified .screening-opt').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`#screen-task-unified .screening-opt[data-value="${value}"]`).classList.add('selected');
+}
+
+function confirmNewInfo(stepId) {
+  const textarea = document.getElementById('new-info-text');
+  const choice = textarea.dataset.choice;
+  const reason = textarea.value.trim();
+  if (!reason) { alert('请填写理由'); return; }
+  unifiedAnswers[stepId] = { choice, reason };
+  logBehavior('unified', { step_id: stepId, type:'new_info', choice, reason });
+  renderUnifiedStep(unifiedCurrentStep + 1);
+}
+
+function confirmTextStep(stepId, minChars) {
+  const text = document.getElementById('step-text-'+stepId).value.trim();
+  if (text.length < minChars) return;
+  unifiedAnswers[stepId] = text;
+  logBehavior('unified', { step_id: stepId, type:'text', length: text.length });
+  renderUnifiedStep(unifiedCurrentStep + 1);
+}
+
+function finishUnifiedTask() {
+  taskBehaviorLog.unified.completed_at = new Date().toISOString();
+  taskBehaviorLog.unified.answers = { ...unifiedAnswers };
+  showScreen('screen-task-select');
+  renderSelectableTasks();
+}
+
+// ========== 自选任务选择页 ==========
+function renderSelectableTasks() {
+  taskBehaviorLog.selection_meta.select_started_at = Date.now();
+  taskBehaviorLog.selection_meta.shown_tasks = PM_SELECTABLE_TASKS.map(t => t.id);
+
+  const html = `
+    <div class="fade-in">
+      <p style="font-size:14px;color:#64748b;margin-bottom:20px;">选择一个你最感兴趣的方向来完成。选择会作为兴趣参考，不影响能力评估。</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;" id="selectable-tasks-grid">
+        ${PM_SELECTABLE_TASKS.map((t,i) => `
+          <div class="rp-project-card selectable-task-card" data-task-id="${t.id}" style="cursor:pointer;border-left:4px solid ${t.color};">
+            <h4 style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:${t.color}15;color:${t.color};font-size:13px;font-weight:700;">${i+1}</span>
+              ${t.title}
+            </h4>
+            <p style="font-size:13px;color:#64748b;line-height:1.6;">${t.tagline}</p>
+            <p style="font-size:12px;color:#94a3b8;margin-top:8px;">约 3–5 分钟 · ${t.steps.length} 个步骤</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  document.getElementById('selectable-tasks-content').innerHTML = html;
+  // 事件委托绑定
+  document.getElementById('selectable-tasks-grid').addEventListener('click', function(e) {
+    const card = e.target.closest('.selectable-task-card');
+    if (card) {
+      const taskId = card.dataset.taskId;
+      if (taskId) selectTask(taskId);
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectTask(taskId) {
+  const now = Date.now();
+  taskBehaviorLog.selection_meta.chosen = taskId;
+  taskBehaviorLog.selection_meta.not_chosen = PM_SELECTABLE_TASKS.filter(t => t.id !== taskId).map(t => t.id);
+  taskBehaviorLog.selection_meta.selection_duration_ms = now - taskBehaviorLog.selection_meta.select_started_at;
+  taskBehaviorLog.selected.task_id = taskId;
+  taskBehaviorLog.selected.started_at = new Date().toISOString();
+  taskBehaviorLog.selected.steps = [];
+
+  const task = PM_SELECTABLE_TASKS.find(t => t.id === taskId);
+  if (task) {
+    window.selectedTask = task;
+    window.selectedTaskStep = 0;
+    window.selectedTaskAnswers = {};
+    renderSelectedTaskStep(0);
+    showScreen('screen-task');
+  }
+}
+
+// ========== 自选任务执行 ==========
+function renderSelectedTaskStep(index) {
+  const task = window.selectedTask;
+  if (!task) return;
+  if (index >= task.steps.length) {
+    finishSelectedTask();
+    return;
+  }
+  window.selectedTaskStep = index;
+  const step = task.steps[index];
+  const progressPct = Math.round((index / task.steps.length) * 100);
+
+  // 隐藏 task 页面中不需要的元素（空安全）
+  const warmup = document.querySelector('#screen-task .task-warmup');
+  const header = document.querySelector('#screen-task .screen-header');
+  const titleEl = document.querySelector('#screen-task h2');
+  const descEl = document.querySelector('#screen-task .screen-desc');
+  const inputArea = document.querySelector('#screen-task .task-input-area');
+  const submitBtn = document.querySelector('#screen-task #btn-task-submit');
+  if (warmup) warmup.style.display = 'none';
+  if (header) header.style.display = 'block';
+  if (titleEl) titleEl.textContent = task.title;
+  if (descEl) descEl.textContent = task.tagline;
+  if (inputArea) inputArea.style.display = 'none';
+  if (submitBtn) submitBtn.style.display = 'none';
+
+  let html = `<div class="fade-in" style="margin-bottom:24px;">
+    <div style="margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+      ${index > 0 ? `<button onclick="renderSelectedTaskStep(${index-1})" style="padding:4px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;color:#64748b;cursor:pointer;font-size:12px;font-family:inherit;white-space:nowrap;">← 上一步</button>` : `<span style="width:56px;"></span>`}
+      <span style="font-size:13px;color:#94a3b8;">步骤 ${index+1}/${task.steps.length}</span>
+      <div style="flex:1;height:3px;background:#e5e7eb;border-radius:2px;"><div style="height:100%;width:${progressPct}%;background:#2563eb;border-radius:2px;transition:width .3s;"></div></div>
+    </div>`;
+
+  if (step.type === 'cards_info') {
+    html += `<h4 style="margin-bottom:12px;">${step.title}</h4>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;">
+      ${step.cards.map(c => `<div style="padding:16px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;">
+        <p style="font-weight:600;font-size:14px;margin-bottom:6px;">${c.title}</p>
+        <p style="font-size:13px;color:#64748b;line-height:1.6;margin-bottom:4px;">${c.desc}</p>
+        <p style="font-size:12px;color:#94a3b8;">${c.effort || ''}${c.risk ? ' · '+c.risk : ''}</p>
+      </div>`).join('')}
+    </div>
+    <button class="btn-primary" onclick="renderSelectedTaskStep(${index+1})">继续</button>`;
+  } else if (step.type === 'single_select') {
+    html += `<div class="screening-prompt">${step.question}</div>
+    <div class="screening-options">
+      ${step.options.map(opt => `<button class="screening-opt" data-value="${opt.value}" style="text-align:left;" onclick="selectedSingleNext(${index},'${opt.value}')">${opt.label}</button>`).join('')}
+    </div>`;
+  } else if (step.type === 'resource_allocate') {
+    html += `<div class="screening-prompt">${step.question}</div>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:12px;">总预算：${step.total} 周，请填写每个功能的分配（总和必须等于 ${step.total}）</p>
+    ${step.options.map(opt => `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;">
+      <span style="flex:1;font-size:14px;">${opt.label}</span>
+      <input type="number" class="resource-input" data-value="${opt.value}" min="${opt.min}" max="${opt.max}" value="${opt.min}" style="width:70px;padding:8px;border:1px solid #e5e7eb;border-radius:6px;text-align:center;font-size:14px;" onchange="updateResourceSum(${step.total})">
+      <span style="font-size:13px;color:#94a3b8;">${opt.unit}</span>
+    </div>`).join('')}
+    <div style="text-align:right;font-size:14px;margin-bottom:16px;">剩余：<strong id="resource-remain">${step.total}</strong> 周</div>
+    <button class="btn-primary" id="btn-resource-confirm" onclick="confirmResourceAlloc(${index},${step.total})">确认分配</button>`;
+  } else if (step.type === 'classify') {
+    html += `<div class="screening-prompt">${step.question}</div>`;
+    step.categories.forEach(cat => {
+      html += `<div style="margin-bottom:14px;padding:12px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;">
+        <p style="font-weight:600;font-size:14px;margin-bottom:6px;">${cat.label} <span style="font-weight:400;font-size:12px;color:#94a3b8;">${cat.desc}</span></p>
+        <div class="classify-zone" data-cat="${cat.id}" style="min-height:36px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>`;
+    });
+    html += `<div style="margin-bottom:16px;padding:12px 14px;background:#f8fafc;border:1px dashed #e5e7eb;border-radius:10px;">
+      <p style="font-weight:600;font-size:14px;margin-bottom:8px;">📥 待分类（点击目标分类按钮直接归类）</p>
+      <div class="classify-zone" id="classify-pool" style="min-height:36px;display:flex;flex-wrap:wrap;gap:6px;">
+        ${step.items.map((item,i) => `
+          <div class="classify-pool-item" data-idx="${i}" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;">
+            <span style="margin-right:4px;">${item}</span>
+            <button onclick="classifyTo('urgent',${i})" title="紧急修复" style="padding:2px 6px;border:1px solid #fecaca;border-radius:4px;background:#fef2f2;color:#dc2626;cursor:pointer;font-size:11px;white-space:nowrap;">🔴 紧急</button>
+            <button onclick="classifyTo('next',${i})" title="下个版本" style="padding:2px 6px;border:1px solid #fde68a;border-radius:4px;background:#fffbeb;color:#d97706;cursor:pointer;font-size:11px;white-space:nowrap;">🟡 下版</button>
+            <button onclick="classifyTo('later',${i})" title="暂不处理" style="padding:2px 6px;border:1px solid #e5e7eb;border-radius:4px;background:#f8fafc;color:#64748b;cursor:pointer;font-size:11px;white-space:nowrap;">⚪ 暂不</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-classify-confirm" disabled onclick="confirmClassify(${index})" style="margin-top:16px;">确认分类</button>`;
+  } else if (step.type === 'new_info') {
+    html += `<div style="padding:16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;margin-bottom:20px;font-size:14px;line-height:1.7;">${step.infoHTML}</div>
+    <div class="screening-prompt">${step.question}</div>
+    <div class="screening-options">
+      ${step.options.map(opt => `<button class="screening-opt" data-value="${opt.value}" style="text-align:left;" onclick="selectedNewInfo(${index},'${opt.value}')">${opt.label}</button>`).join('')}
+    </div>
+    <div id="selected-new-info-sub" style="margin-top:12px;display:none;">
+      <textarea id="selected-new-info-text" placeholder="" style="width:100%;height:80px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;"></textarea>
+      <button class="btn-primary" style="margin-top:8px;" onclick="confirmSelectedNewInfo(${index})">确认，下一步</button>
+    </div>`;
+  } else if (step.type === 'text') {
+    html += `<div class="screening-prompt">${step.question}</div>
+    <textarea id="selected-step-text" placeholder="${step.placeholder || ''}" oninput="var l=this.value.length;var c=document.getElementById('selected-char-count');if(c)c.textContent=l;var b=document.getElementById('btn-selected-text');if(b)b.disabled=l<${step.minChars};" style="width:100%;height:120px;padding:14px;border:1px solid #e5e7eb;border-radius:10px;font-size:14px;font-family:inherit;line-height:1.7;resize:vertical;"></textarea>
+    <div style="margin-top:6px;font-size:12px;color:#94a3b8;text-align:right;"><span id="selected-char-count">0</span> / ${step.minChars} 字</div>
+    <button class="btn-primary" style="margin-top:12px;" id="btn-selected-text" disabled onclick="confirmSelectedText(${index},${step.minChars})">确认，完成</button>`;
+  }
+
+  html += `</div>`;
+
+  // 渲染在 task 页面的 scenario 区域
+  const scenarioEl = document.getElementById('task-scenario');
+  if (scenarioEl) {
+    scenarioEl.innerHTML = html;
+    scenarioEl.style.display = 'block';
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectedSingleNext(stepIdx, value) {
+  window.selectedTaskAnswers[stepIdx] = value;
+  logBehavior('selected', { step_id: stepIdx, type:'single_select', selected: value });
+  renderSelectedTaskStep(stepIdx + 1);
+}
+
+function updateResourceSum(total) {
+  const inputs = document.querySelectorAll('.resource-input');
+  let sum = 0;
+  inputs.forEach(inp => sum += parseInt(inp.value) || 0);
+  const remain = total - sum;
+  document.getElementById('resource-remain').textContent = remain;
+  document.getElementById('btn-resource-confirm').disabled = remain !== 0;
+}
+
+function confirmResourceAlloc(stepIdx, total) {
+  const inputs = document.querySelectorAll('.resource-input');
+  const alloc = {};
+  inputs.forEach(inp => alloc[inp.dataset.value] = parseInt(inp.value) || 0);
+  window.selectedTaskAnswers[stepIdx] = alloc;
+  logBehavior('selected', { step_id: stepIdx, type:'resource_allocate', allocation: alloc });
+  renderSelectedTaskStep(stepIdx + 1);
+}
+
+let classifyState = {};
+
+// 直接归类到指定分类
+function classifyTo(catId, idx) {
+  const zone = document.querySelector(`.classify-zone[data-cat="${catId}"]`);
+  const poolItem = document.querySelector(`#classify-pool .classify-pool-item[data-idx="${idx}"]`);
+  if (!zone || !poolItem) return;
+
+  // 将待分类项转为已分类标签
+  const text = poolItem.querySelector('span').textContent;
+  const tag = document.createElement('span');
+  tag.className = 'classified-tag';
+  tag.dataset.idx = idx;
+  tag.dataset.cat = catId;
+  tag.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:#f1f5f9;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;cursor:pointer;';
+  tag.innerHTML = `${text} <button onclick="unclassify(this)" style="padding:0 4px;border:none;background:none;color:#94a3b8;cursor:pointer;font-size:13px;line-height:1;" title="退回待分类">↩</button>`;
+  zone.appendChild(tag);
+
+  // 从待分类池移除
+  poolItem.remove();
+  updateClassifyConfirm();
+}
+
+// 从分类区退回待分类池
+function unclassify(btn) {
+  const tag = btn.closest('.classified-tag');
+  if (!tag) return;
+  const idx = tag.dataset.idx;
+  const text = tag.textContent.replace('↩', '').trim();
+
+  // 重建待分类项
+  const pool = document.getElementById('classify-pool');
+  const div = document.createElement('div');
+  div.className = 'classify-pool-item';
+  div.dataset.idx = idx;
+  div.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:6px 10px;background:#fff;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;';
+  div.innerHTML = `<span style="margin-right:4px;">${text}</span>
+    <button onclick="classifyTo('urgent',${idx})" title="紧急修复" style="padding:2px 6px;border:1px solid #fecaca;border-radius:4px;background:#fef2f2;color:#dc2626;cursor:pointer;font-size:11px;">🔴 紧急</button>
+    <button onclick="classifyTo('next',${idx})" title="下个版本" style="padding:2px 6px;border:1px solid #fde68a;border-radius:4px;background:#fffbeb;color:#d97706;cursor:pointer;font-size:11px;">🟡 下版</button>
+    <button onclick="classifyTo('later',${idx})" title="暂不处理" style="padding:2px 6px;border:1px solid #e5e7eb;border-radius:4px;background:#f8fafc;color:#64748b;cursor:pointer;font-size:11px;">⚪ 暂不</button>`;
+  pool.appendChild(div);
+
+  tag.remove();
+  updateClassifyConfirm();
+}
+
+// 检查待分类池是否为空
+function updateClassifyConfirm() {
+  const poolItems = document.querySelectorAll('#classify-pool .classify-pool-item');
+  const btn = document.getElementById('btn-classify-confirm');
+  if (btn) btn.disabled = poolItems.length > 0;
+}
+
+function confirmClassify(stepIdx) {
+  const result = {};
+  document.querySelectorAll('.classify-zone').forEach(zone => {
+    const cat = zone.dataset.cat || zone.id;
+    if (cat === 'classify-pool') return;
+    result[cat] = [...zone.querySelectorAll('.classified-tag')].map(tag => tag.textContent.replace('↩','').trim());
+  });
+  window.selectedTaskAnswers[stepIdx] = result;
+  logBehavior('selected', { step_id: stepIdx, type:'classify', classification: result });
+  renderSelectedTaskStep(stepIdx + 1);
+}
+
+function selectedNewInfo(stepIdx, value) {
+  const sub = document.getElementById('selected-new-info-sub');
+  sub.style.display = 'block';
+  document.getElementById('selected-new-info-text').dataset.choice = value;
+  const step = window.selectedTask.steps[stepIdx];
+  const opt = step.options.find(o => o.value === value);
+  document.getElementById('selected-new-info-text').placeholder = opt ? opt.subPlaceholder : '';
+  document.querySelectorAll('#task-scenario .screening-opt').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`#task-scenario .screening-opt[data-value="${value}"]`).classList.add('selected');
+}
+
+function confirmSelectedNewInfo(stepIdx) {
+  const textarea = document.getElementById('selected-new-info-text');
+  const choice = textarea.dataset.choice;
+  const reason = textarea.value.trim();
+  if (!reason) { alert('请填写理由'); return; }
+  window.selectedTaskAnswers[stepIdx] = { choice, reason };
+  logBehavior('selected', { step_id: stepIdx, type:'new_info', choice, reason });
+  renderSelectedTaskStep(stepIdx + 1);
+}
+
+function confirmSelectedText(stepIdx, minChars) {
+  const text = document.getElementById('selected-step-text').value.trim();
+  if (text.length < minChars) return;
+  window.selectedTaskAnswers[stepIdx] = text;
+  logBehavior('selected', { step_id: stepIdx, type:'text', length: text.length });
+  renderSelectedTaskStep(stepIdx + 1);
+}
+
+function finishSelectedTask() {
+  taskBehaviorLog.selected.completed_at = new Date().toISOString();
+  taskBehaviorLog.selected.answers = { ...window.selectedTaskAnswers };
+
+  // 恢复 task 页面元素
+  document.querySelector('#screen-task .task-warmup').style.display = '';
+  document.querySelector('#screen-task .task-input-area').style.display = '';
+  document.querySelector('#screen-task #btn-task-submit').style.display = '';
+  document.getElementById('task-scenario').style.display = 'none';
+
+  // 提取所有开放式文字回答
+  const allTextAnswers = [];
+  Object.values(unifiedAnswers).forEach(v => {
+    if (typeof v === 'string') allTextAnswers.push(v);
+    if (v && typeof v === 'object' && v.reason) allTextAnswers.push(v.reason);
+  });
+  Object.values(window.selectedTaskAnswers).forEach(v => {
+    if (typeof v === 'string') allTextAnswers.push(v);
+    if (v && typeof v === 'object' && v.reason) allTextAnswers.push(v.reason);
+  });
+  state.taskResponse = allTextAnswers.join('\n\n---\n\n');
+  state.selectedTaskId = taskBehaviorLog.selected.task_id;
+  state.unifiedAnswers = unifiedAnswers;
+  state.selectedTaskAnswers = window.selectedTaskAnswers;
+
+  // 自动提交
+  showScreen('screen-loading');
+  simulateLoadingSteps();
+  submitAllTasks();
+}
+
+// ========== 更新后的提交流程 ==========
+async function callStructuredAnalysisAPI() {
+  const scores = state.screeningScores;
+  const unifiedLog = taskBehaviorLog.unified;
+  const selectedLog = taskBehaviorLog.selected;
+  const selectionMeta = taskBehaviorLog.selection_meta;
+
+  const systemPrompt = `你是一位职业倾向分析助手，基于结构化的岗位能力模型和用户行为数据进行分析。
+
+重要原则：
+1. 你必须引用用户的具体行为作为证据。没有证据不要强行判断。
+2. 每个能力维度评分必须包含置信度和可能的其他解释。
+3. 兴趣选择（用户选了哪个任务）仅作为辅助参考，不能作为能力匹配的主依据。
+4. 分析帮助用户缩小方向，不是科学诊断。表述中体现这一点。
+5. 必须输出严格的JSON格式。
+
+输出JSON格式：
+{
+  "meta": {"model_version":"v1.0","task_version":"unified_basic_v1"},
+  "competency_scores": [
+    {"dimension":"维度名","score":4,"max_score":5,"confidence":0.8,"evidence":[{"step":"用户行为描述","interpretation":"这说明什么"}],"alternative_explanation":"可能的其他解释","needs_more_validation":false}
+  ],
+  "role_matches": [
+    {"role":"产品经理","match_score":0.72,"aligned_dimensions":["维度1"],"gap_dimensions":["维度2"],"evidence_summary":"总结","risk_note":"风险说明"}
+  ],
+  "behavioral_observations": {
+    "information_gathering_style":"偏好描述",
+    "decision_revision_willingness":"是否愿意根据新信息调整",
+    "interest_signal":"用户选择了什么任务",
+    "interest_signal_confidence":"low",
+    "interest_signal_note":"兴趣仅辅助参考"
+  },
+  "overall_confidence":0.65,
+  "confidence_note":"基于2个任务的分析说明"
+}
+
+岗位能力模型参考：
+${JSON.stringify(COMPETENCY_MODELS, null, 2)}`;
+
+  // 构建用户行为摘要
+  const unifiedSummary = unifiedLog.steps.map(s => {
+    if (s.type === 'multi_select') return `步骤${s.step_id}[多选]: 选择了 ${s.selected.join('、')}`;
+    if (s.type === 'single_select') return `步骤${s.step_id}[单选]: 选择了 ${s.selected}`;
+    if (s.type === 'sort') return `步骤${s.step_id}[排序]: 排列顺序 ${s.order.join(' → ')}`;
+    if (s.type === 'new_info') return `步骤${s.step_id}[新信息]: 面对新数据选择了"${s.choice}"，理由: ${s.reason}`;
+    if (s.type === 'text') return `步骤${s.step_id}[文字说明]: ${s.length}字`;
+    return '';
+  }).filter(Boolean).join('\n');
+
+  const selectedSummary = selectedLog.steps.map(s => {
+    if (s.type === 'resource_allocate') return `[资源分配]: ${JSON.stringify(s.allocation)}`;
+    if (s.type === 'classify') return `[分类]: ${JSON.stringify(s.classification)}`;
+    if (s.type === 'new_info') return `[新信息]: 选择"${s.choice}"，理由: ${s.reason}`;
+    if (s.type === 'single_select') return `[单选]: 选择了 ${s.selected}`;
+    if (s.type === 'text') return `[文字说明]: ${s.length}字，内容: ${window.selectedTaskAnswers ? (window.selectedTaskAnswers[Object.keys(window.selectedTaskAnswers).find(k => typeof window.selectedTaskAnswers[k]==='string')] || '').substring(0,200) : ''}`;
+    return '';
+  }).filter(Boolean).join('\n');
+
+  const allText = [];
+  Object.values(unifiedAnswers).forEach(v => {
+    if (typeof v === 'string') allText.push(v);
+    if (v && typeof v === 'object' && v.reason) allText.push(v.reason);
+  });
+  Object.values(window.selectedTaskAnswers || {}).forEach(v => {
+    if (typeof v === 'string') allText.push(v);
+    if (v && typeof v === 'object' && v.reason) allText.push(v.reason);
+  });
+
+  const userPrompt = `## 用户基本信息
+- 专业背景：${state.userData.background}
+- 已有经历：${state.userData.experiences.join('、')}
+- 技术基础：${state.userData.tech.join('、')}
+- 每周可投入时间：${state.userData.hours}
+- 预计求职时间：${state.userData.timeline}
+- 感兴趣的方向：${state.userData.interests.join('、')}
+- 排斥的方向：${state.userData.dislikes.join('、')}
+
+## 分流题结果
+- 产品经理倾向：${scores.pm}/5
+- 项目经理倾向：${scores.project}/5
+- 内容运营倾向：${scores.content}/5
+- 电商运营倾向：${scores.ecommerce}/5
+
+## 统一基础任务：${UNIFIED_TASK.title}
+场景：${UNIFIED_TASK.scenario}
+
+用户行为记录：
+${unifiedSummary}
+
+## 自选任务
+用户从3个任务中选择了：${selectionMeta.chosen}
+未选择：${selectionMeta.not_chosen.join('、')}
+选择耗时：${selectionMeta.selection_duration_ms}ms
+
+自选任务行为记录：
+${selectedSummary}
+
+## 用户所有文字回答
+${allText.join('\n\n---\n\n')}
+
+请基于以上数据，按照岗位能力模型进行结构化分析。输出必须为严格的JSON。`;
+
+  const response = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.7,
+      max_tokens: 4096
+    })
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.error?.message || `API 请求失败 (${response.status})`);
+  }
+
+  const data = await response.json();
+  const content = data.choices[0].message.content;
+  let jsonStr = content.trim();
+  if (jsonStr.startsWith('```json')) jsonStr = jsonStr.replace(/```json\s*/, '').replace(/```\s*$/, '');
+  else if (jsonStr.startsWith('```')) jsonStr = jsonStr.replace(/```\s*/, '').replace(/```\s*$/, '');
+  try { return JSON.parse(jsonStr); }
+  catch (e) {
+    const match = jsonStr.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error('AI 返回格式异常，请重试');
+  }
+}
+
+async function submitAllTasks() {
+  try {
+    const result = await callStructuredAnalysisAPI();
+    state.analysisResult = result;
+    setTimeout(() => {
+      renderResults(result);
+      showScreen('screen-results');
+    }, 500);
+  } catch (err) {
+    console.error('API 调用失败:', err);
+    $('#error-message').textContent = err.message || '可能原因：网络不稳定或 API Key 无效';
+    showScreen('screen-error');
+  }
+}
+
+// ========== 更新流程路由 ==========
+// 覆盖原来的 renderTask 和 submitTask
+const _origRenderTask = renderTask;
+renderTask = function() { /* no-op: 由统一任务引擎接管 */ };
+const _origSubmitTask = submitTask;
+submitTask = function() { /* no-op: 由 finishSelectedTask 接管 */ };
+
+// ========== 提交任务（旧接口保留兼容） ==========
 async function submitTask() {
   state.taskResponse = $('#task-response').value.trim();
   if (state.taskResponse.length < 50) return;
@@ -473,12 +1392,9 @@ ${situationalTasks[state.assignedTaskType].question}
 ${state.taskResponse}
 """`;
 
-  const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+  const response = await fetch('/api/analyze', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${state.apiKey}`
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'deepseek-chat',
       messages: [
@@ -519,8 +1435,61 @@ ${state.taskResponse}
   }
 }
 
+// ========== 结构化结果 → 旧格式适配 ==========
+function normalizeResult(raw) {
+  // 新结构化格式 → 转换为统一渲染格式
+  if (raw.competency_scores && raw.role_matches) {
+    const primary = raw.role_matches[0] || {};
+    const alternatives = raw.role_matches.slice(1, 3) || [];
+
+    // 能力维度 → 思考证据
+    const thinkingEvidence = raw.competency_scores
+      .filter(c => c.evidence && c.evidence.length > 0)
+      .slice(0, 5)
+      .map(c => ({
+        quote: c.evidence[0]?.step || c.dimension,
+        analysis: `【${c.dimension}】得分 ${c.score}/${c.max_score}（置信度 ${Math.round(c.confidence*100)}%）。${c.evidence[0]?.interpretation || ''}${c.alternative_explanation ? '。注意：' + c.alternative_explanation : ''}`
+      }));
+
+    // 能力缺口从 gap_dimensions 提取
+    const gaps = primary.gap_dimensions || [];
+    const gapDescriptions = gaps.map(g => {
+      const dim = raw.competency_scores.find(c => c.dimension === g);
+      return dim ? `${g}（得分 ${dim.score}/${dim.max_score}）——建议通过实战项目重点练习` : g;
+    });
+
+    return {
+      thinking_evidence: thinkingEvidence,
+      primary_recommendation: {
+        role: primary.role || '产品经理',
+        match_reasons: [primary.evidence_summary || '', ...(primary.aligned_dimensions || []).map(d => `在"${d}"维度表现突出`)].filter(Boolean).slice(0, 4),
+        ability_gaps: gapDescriptions.length > 0 ? gapDescriptions : ['暂无明确缺口数据'],
+        potential_mismatch: primary.risk_note || '',
+        confidence: raw.overall_confidence > 0.7 ? '中高' : '中',
+        confidence_note: raw.confidence_note || ''
+      },
+      alternative_recommendations: alternatives.map(a => ({
+        role: a.role || '',
+        match_reasons: [a.evidence_summary || ''],
+        ability_gaps: a.gap_dimensions || [],
+        potential_mismatch: a.risk_note || ''
+      })),
+      summary: (raw.behavioral_observations?.interest_signal_note || '') + '。' + (raw.confidence_note || ''),
+      // 额外结构化数据
+      _structured: {
+        competency_scores: raw.competency_scores || [],
+        behavioral_observations: raw.behavioral_observations || {},
+        overall_confidence: raw.overall_confidence || 0
+      }
+    };
+  }
+  return raw; // 旧格式直接返回
+}
+
 // ========== 结果页渲染 ==========
 function renderResults(result) {
+  result = normalizeResult(result);
+  const structured = result._structured;
   const primary = result.primary_recommendation;
   const alternatives = result.alternative_recommendations || [];
   const evidence = result.thinking_evidence || [];
@@ -570,6 +1539,30 @@ function renderResults(result) {
         <h3>🧠 你的思考过程</h3>
         ${evidenceHTML || '<p style="color:var(--text-muted)">分析中...</p>'}
       </div>
+
+      <!-- 能力维度评分 -->
+      ${structured ? `
+      <div class="thinking-section">
+        <h3>📊 能力维度评分</h3>
+        ${structured.competency_scores.map(c => `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:14px;font-weight:500;">${escapeHTML(c.dimension)}</span>
+              <span style="font-size:13px;color:#64748b;">${c.score}/${c.max_score} <span style="font-size:11px;color:#94a3b8;">置信度 ${Math.round(c.confidence*100)}%</span></span>
+            </div>
+            <div style="height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;">
+              <div style="height:100%;width:${(c.score/c.max_score*100).toFixed(0)}%;background:${c.score>=4?'#2563eb':c.score>=2?'#f59e0b':'#ef4444'};border-radius:3px;transition:width .5s;"></div>
+            </div>
+          </div>
+        `).join('')}
+        ${structured.behavioral_observations ? `
+        <div style="margin-top:16px;padding:12px 14px;background:#f8fafc;border-radius:10px;font-size:13px;line-height:1.7;">
+          <strong>行为观察：</strong>
+          ${structured.behavioral_observations.information_gathering_style ? `信息收集偏好：${escapeHTML(structured.behavioral_observations.information_gathering_style)}<br>` : ''}
+          ${structured.behavioral_observations.decision_revision_willingness ? `面对新数据时：${escapeHTML(structured.behavioral_observations.decision_revision_willingness)}<br>` : ''}
+          ${structured.behavioral_observations.interest_signal ? `兴趣信号（仅辅助参考）：${escapeHTML(structured.behavioral_observations.interest_signal)}<br>` : ''}
+        </div>` : ''}
+      </div>` : ''}
 
       <!-- 主推荐 -->
       <div class="primary-rec">
@@ -732,6 +1725,15 @@ function generateRoadmapClient() {
         </div>
       </div>
 
+      <!-- 微任务提示 -->
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 20px;margin-bottom:32px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 2px rgba(15,23,42,0.03);">
+        <div style="width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⚡</div>
+        <div style="flex:1;">
+          <p style="font-size:14px;font-weight:600;color:#111827;margin-bottom:2px;">不需要准备任何东西，现在就能开始</p>
+          <p style="font-size:13px;color:#64748b;">第一个任务只需要 20 分钟，打开一个 App 就能做。如果条件不具备，每个任务下方都有替代方案。</p>
+        </div>
+      </div>
+
       <!-- 进度时间线 -->
       <div class="rp-timeline">
         ${timelineLabels.map((label, i) => `
@@ -809,7 +1811,7 @@ function getTimelineLabels(role, phaseCount) {
 }
 
 // 任务卡片组件
-function taskCard(week, title, desc, details, time, output, standard, skills) {
+function taskCard(week, title, desc, details, time, output, standard, skills, alt) {
   return `
     <div class="rp-task-card">
       <div class="rp-task-card-header">
@@ -839,6 +1841,10 @@ function taskCard(week, title, desc, details, time, output, standard, skills) {
           <span class="rp-task-value">${escapeHTML(skills)}</span>
         </div>
       </div>
+      ${alt ? `
+      <div style="margin-top:16px;padding:12px 14px;background:#FFFBEB;border-radius:10px;font-size:13px;color:#92400e;line-height:1.6;">
+        <strong>替代方案（如果你没有条件做以上任务）：</strong>${escapeHTML(alt)}
+      </div>` : ''}
     </div>`;
 }
 
@@ -870,14 +1876,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '3–4 小时',
           '1000 字功能分析文档',
           '包含用户场景、问题诊断和改进建议，且有明确的改进理由',
-          '需求分析、产品判断、用户场景思维')}
+          '需求分析、产品判断、用户场景思维',
+          '花 20 分钟做一个微任务：打开微信，观察"收藏"功能，写下三个问题——谁在用这个功能？他们收藏了什么？如果让你加一个功能你会加什么？不需要写长文，三个要点即可。')}
         ${tc(2, '用户观察',
           '找 3 个人实际使用你上周分析的功能，观察他们的行为并记录发现。',
           '操作步骤：① 找 3 个朋友（最好背景不同），让他们用你分析的那个功能；② 不说话，不引导，纯观察——他们哪里卡住了、哪里困惑了、做了哪些你没想到的操作；③ 记录至少 2 个你之前没意识到的用户行为，并分析原因。',
           '2–3 小时',
           '用户观察记录 + 1 个关键发现',
           '记录了至少 2 个你之前没意识到的用户行为，并能分析原因',
-          '用户研究、观察分析、共情能力')}
+          '用户研究、观察分析、共情能力',
+          '如果找不到 3 个人，去应用商店看同一个 App 的 10 条用户评价，分析用户提到的痛点类型，总结 3 个共性问题。')}
       `)}
 
       ${phases >= 3 ? phaseBlock(2, '实践产品方法', '第 3–4 周 · 用标准方法做一个完整练习', `
@@ -887,14 +1895,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '简易需求文档（2-3 页）',
           '包含用户场景、问题定义、解决思路和成功标准',
-          '文档撰写、方案设计、逻辑表达')}
+          '文档撰写、方案设计、逻辑表达',
+          '如果觉得 PRD 太正式，先写一份 500 字的"改进提议"：你想改什么、为什么、改了之后用户会有什么变化。')}
         ${tc(4, '绘制流程草图',
           '画一个简单的页面流程或草图，让别人能理解用户如何操作。',
           '操作步骤：① 用手绘、PPT、墨刀或 Figma 免费版画出你改进后的功能流程；② 让另一个人看你的草图，观察他能否理解用户的操作路径；③ 根据反馈迭代一版。',
           '3–4 小时',
           '功能流程图或页面草图',
           '能向别人解释清楚用户的操作流程和核心交互',
-          '原型设计、交互思维、沟通表达')}
+          '原型设计、交互思维、沟通表达',
+          '如果不会用设计工具，用笔在纸上画草图拍照，或在 PPT 里用方框和箭头拼出流程即可。')}
       `) : ''}
 
       ${phaseBlock(phases >= 3 ? 3 : 2, '作品集与求职准备', `第${phases >= 3 ? '5–6' : '3–4'}周 · 把前面的工作转化为求职材料`, `
@@ -904,14 +1914,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           'PDF 作品集（3-5 页）',
           '每页包含完整的"背景→分析→方案→反思"闭环',
-          '作品整理、项目表达、叙事能力')}
+          '作品整理、项目表达、叙事能力',
+          '如果觉得 PDF 太正式，先用 Notion/语雀写一页项目总结，包含背景、分析、方案、反思四个部分。')}
         ${tc(phases >= 3 ? 6 : 4, '修改简历并开始投递',
           '针对目标岗位修改简历，将作品集项目转化为简历中的项目经历。',
           '操作步骤：① 将作品集中的项目用 STAR 法则写成简历项目经历；② 明确列出 5-10 个目标公司和岗位；③ 针对每个岗位微调简历侧重点；④ 开始投递并记录反馈。',
           '5–6 小时',
           '更新后的简历 + 投递清单',
           '简历中的项目经历引用了作品集中的具体案例，列出明确的目标岗位',
-          '简历优化、求职策略、自我营销')}
+          '简历优化、求职策略、自我营销',
+          '如果还没有明确的投递目标，先在招聘网站上搜 10 个目标岗位，把 JD 中重复出现的能力要求提取出来。')}
       `)}
     `,
 
@@ -923,14 +1935,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '3–4 小时',
           '项目时间线复盘（1000 字）',
           '标注了至少 3 个关键节点和 2 个改进点，有具体的时间线和分工描述',
-          '复盘分析、流程梳理、问题诊断')}
+          '复盘分析、流程梳理、问题诊断',
+          '如果没有参与过正式项目，复盘一次小组作业或社团活动也可以——关键是有时间线和关键决策点。')}
         ${tc(2, '模拟项目计划',
           '假设要组织一场线下活动，写出完整的项目计划书。',
           '操作步骤：① 设定场景：4 周内组织一场 50 人的线下分享活动；② 写出项目目标、关键里程碑、人员分工、风险预案、沟通计划；③ 用表格或列表呈现，不需要专业模板。',
           '3–4 小时',
           '活动项目计划书',
           '包含目标、里程碑、分工、风险和沟通计划五个要素',
-          '项目规划、风险预判、资源协调')}
+          '项目规划、风险预判、资源协调',
+          '如果没有组织活动的场景，可以为一个假想的场景（如"帮社团办一场招新宣讲"）做计划书，重点是结构完整而非真实执行。')}
       `)}
       ${phaseBlock(2, '工具与求职', '第 3–4 周 · 工具化呈现 + 投递准备', `
         ${tc(3, '学习基础工具并整理作品',
@@ -939,14 +1953,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '工具化项目计划 + 作品集',
           '用至少一个工具呈现了项目计划，能向别人展示和讲解',
-          '工具应用、可视化呈现、文档整理')}
+          '工具应用、可视化呈现、文档整理',
+          '如果不想注册新工具，用 Excel 或飞书多维表格做一个简易甘特图，效果一样。')}
         ${tc(4, '修改简历并投递',
           '针对项目经理相关岗位修改简历，提炼项目经历。',
           '操作步骤：① 将项目复盘和计划书用 STAR 法则写入简历；② 在项目描述中强调"在 X 时间内协调 Y 人完成 Z 目标"；③ 列出目标公司和岗位，开始投递。',
           '4–5 小时',
           '更新后的简历 + 投递清单',
           '简历中的项目经历有明确的时间、规模和成果描述',
-          '简历优化、成果量化、求职策略')}
+          '简历优化、成果量化、求职策略',
+          '如果还没有投递目标，先搜 10 个项目经理岗位的 JD，提取高频关键词。')}
       `)}
     `,
 
@@ -958,14 +1974,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '内容分析报告（含数据对比表格）',
           '包含选题分类、标题公式提取和数据对比分析',
-          '内容分析、数据提取、策略归纳')}
+          '内容分析、数据提取、策略归纳',
+          '如果找不到 3 个同类型账号，分析 1 个账号的 15 条内容也可，重点是系统性地拆解而非数量。')}
         ${tc(2, '动手做内容',
           '基于分析结果，选择一个平台，自己创作并发布内容。',
           '操作步骤：① 选择小红书 / 公众号 / 知乎中的一个平台；② 基于上周的分析，自己创作并发布 2-3 条内容；③ 记录每条内容的选题思路、制作过程和发布后的数据。即使数据不好看，复盘本身就是有价值的产出。',
           '4–6 小时',
           '2-3 条已发布内容 + 内容复盘记录',
           '每条内容都有选题说明和数据追踪，并做了初步复盘',
-          '内容创作、选题策划、数据追踪')}
+          '内容创作、选题策划、数据追踪',
+          '如果不想公开发布，在手机备忘录或 Notion 里写也可以——重点是完成"选题→制作→复盘"的完整闭环。')}
       `)}
       ${phaseBlock(2, '策略与求职', '第 3–4 周 · 策略方案 + 作品集', `
         ${tc(3, '制定内容策略',
@@ -974,14 +1992,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '内容策略方案（3-5 页）',
           '包含受众定位、选题规划、发布节奏和效果指标',
-          '策略规划、受众分析、系统性思维')}
+          '策略规划、受众分析、系统性思维',
+          '如果对某些模块不确定（如发布节奏），先标记为"待验证"，写一个你觉得合理的假设即可，后续可以调整。')}
         ${tc(4, '作品集 + 简历',
           '整理所有产出为作品集，修改简历并开始投递。',
           '操作步骤：① 整理分析报告 + 自己做的内容 + 策略方案为一个作品集 PDF；② 用数据化语言描述你的内容分析和创作经历；③ 修改简历，列出目标公司和岗位，开始投递。',
           '4–5 小时',
           'PDF 作品集 + 更新简历',
           '作品集展示了"分析→创作→数据反馈→迭代"的完整闭环',
-          '作品整理、数据化表达、求职策略')}
+          '作品整理、数据化表达、求职策略',
+          '如果作品集材料不够，把第 1 周的内容分析报告作为主项目即可，一份好的分析比 3 份平庸的内容更有说服力。')}
       `)}
     `,
 
@@ -993,14 +2013,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '竞品商品分析表（表格 + 发现总结）',
           '对比了至少 5 个维度的差异，并给出了畅销/滞销的原因分析',
-          '竞品分析、数据对比、商业判断')}
+          '竞品分析、数据对比、商业判断',
+          '如果对品类不熟悉，从你最近买过的商品开始分析——你已经是一个真实消费者了，分析自己的决策过程就是第一步。')}
         ${tc(2, '数据拆解练习',
           '选一个店铺或商品，基于公开信息推算运营数据。',
           '操作步骤：① 选一个你感兴趣的店铺或商品；② 尝试拆解运营数据：流量从哪里来（搜索/推荐/付费）、用户进店后可能的行为路径、转化率大致水平；③ 不需要真实后台数据，根据销量、评价数、排名变化做合理估算，重点展示你的推算逻辑。',
           '3–4 小时',
           '运营数据分析练习（含假设与推算过程）',
           '数据推算有清晰的逻辑链，标注了假设和不确定性',
-          '数据分析、逻辑推算、商业敏感度')}
+          '数据分析、逻辑推算、商业敏感度',
+          '如果找不到合适的店铺数据，在淘宝搜索一个品类，观察搜索结果第一页的 10 个商品，用"销量排序"和"综合排序"对比差异，分析原因。')}
       `)}
       ${phaseBlock(2, '实践与求职', '第 3–4 周 · 优化方案 + 求职材料', `
         ${tc(3, '优化方案练习',
@@ -1009,14 +2031,16 @@ function getRoadmapTemplate(role, hours, phases) {
           '4–5 小时',
           '商品优化方案（含优化前后对比）',
           '从标题、主图、详情页、定价四个维度给出了具体优化建议',
-          '运营优化、方案设计、效果预估')}
+          '运营优化、方案设计、效果预估',
+          '如果不想写正式方案，做一页简单的"优化建议表"：左边列现状问题，右边列优化建议和预期效果。')}
         ${tc(4, '作品集 + 简历',
           '整理所有产出为作品集，修改简历并开始投递。',
           '操作步骤：① 整理竞品分析表 + 数据拆解练习 + 优化方案为作品集 PDF；② 用数据化语言描述你的分析过程和优化建议，突出"基于数据分析提出优化建议，预期带来 X% 的提升"；③ 修改简历，列出目标电商公司和岗位，开始投递。',
           '5–6 小时',
           'PDF 作品集 + 更新简历 + 投递清单',
           '作品集展示了从数据到决策的完整思路，简历中有量化成果',
-          '作品整理、数据化表达、求职策略')}
+          '作品整理、数据化表达、求职策略',
+          '如果你还没有做过完整的竞品分析，用第 1 周的竞品分析表作为核心项目写入作品集和简历即可。')}
       `)}
     `
   };
@@ -1268,11 +2292,11 @@ function resetAll() {
   $('#btn-info-next').disabled = true;
 }
 
-// ========== 监听 showScreen 中的 task 页面渲染 ==========
+// ========== showScreen 增强：统一任务页自动渲染 ==========
 const originalShowScreen = showScreen;
 showScreen = function(id) {
   originalShowScreen(id);
-  if (id === 'screen-task') {
-    renderTask();
+  if (id === 'screen-task-unified') {
+    renderUnifiedTask();
   }
 };
