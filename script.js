@@ -1127,21 +1127,30 @@ function bindEvents() {
 
 // ========== 屏幕切换 ==========
 function showScreen(id) {
-  // 暴力隐藏所有 screen——同时用 class 和 inline style，确保没有残留
+  const target = $(`#${id}`);
+  if (!target) return;
+
+  // 隐藏前先 blur 旧页面内的焦点元素，避免 aria-hidden 警告
+  const ae = document.activeElement;
+  if (ae instanceof HTMLElement && ae.closest('.screen') && !target.contains(ae)) {
+    ae.blur();
+  }
+
+  // 隐藏所有 screen
   $$('.screen').forEach(s => {
     s.classList.remove('active');
     s.style.display = 'none';
     s.hidden = true;
     s.setAttribute('aria-hidden', 'true');
   });
-  const screen = $(`#${id}`);
-  if (screen) {
-    screen.classList.add('active');
-    screen.style.display = '';  // 移除 inline display，让 CSS .screen.active 生效
-    screen.hidden = false;
-    screen.setAttribute('aria-hidden', 'false');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+
+  // 显示目标 screen
+  target.classList.add('active');
+  target.style.display = '';
+  target.hidden = false;
+  target.setAttribute('aria-hidden', 'false');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
   // 切换到非 loading 页时，清理分析动画定时器
   if (id !== 'screen-loading') {
     clearLoadingTimers();
@@ -1152,6 +1161,16 @@ function showScreen(id) {
   } else {
     document.body.classList.remove('roadmap-mode');
   }
+
+  // 将焦点移到新页面的标题或第一个可交互元素
+  requestAnimationFrame(() => {
+    const heading = target.querySelector('h1, h2, [data-screen-heading]');
+    const el = heading || target.querySelector('button:not([disabled]), input:not([disabled]), textarea:not([disabled])');
+    if (el instanceof HTMLElement) {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    }
+  });
 }
 
 // ========== 基础信息验证 ==========
