@@ -1465,9 +1465,10 @@ function handleNewInfo(stepId, value) {
   const textarea = document.getElementById('new-info-text');
   if (!textarea) return;
   textarea.dataset.choice = value;
-  const step = UNIFIED_TASK.steps.find(s => s.id === stepId);
+  // 使用 == 宽松比较，因为 onclick 传参时数字被引号包裹变成字符串
+  const step = UNIFIED_TASK.steps.find(s => s.id == stepId);
   if (!step || !Array.isArray(step.options)) {
-    console.error('[new-info] step or options missing', { stepId, step });
+    console.error('[new-info] step or options missing', { stepId, stepIds: UNIFIED_TASK.steps.map(s=>s.id) });
     return;
   }
   const opt = step.options.find(o => o.value === value);
