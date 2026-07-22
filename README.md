@@ -17,7 +17,9 @@ DEEPSEEK_API_KEY=sk-你的key python3 server.py
 
 **3. 打开页面**
 
-浏览器访问 `http://localhost:8080`，点击「开始测试」。
+浏览器访问 `http://127.0.0.1:8080`，点击「开始测试」。
+
+> Safari 下如使用 `localhost` 出现 Load failed，请改用 `127.0.0.1` 访问，本地 Python 服务当前主要监听 IPv4。
 
 > 你的 API Key 仅保存在服务器内存中，不会暴露给浏览器。朋友远程使用需要你把项目部署到有独立后端的环境。
 
